@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Секретное сообщение</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background-color: #050505;
+    color: #ffffff;
+    font-family: 'Courier New', Courier, monospace;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #terminal {
+    width: 90%;
+    max-width: 420px;
+    padding: 20px;
+    text-align: left;
+    cursor: pointer;
+    z-index: 10;
+  }
+  .line {
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 8px;
+    min-height: 22px;
+  }
+  .red { color: #ff2a55; font-weight: bold; }
+  .green { color: #00e676; font-weight: bold; }
+  .gray { color: #888888; font-size: 12px; margin-top: 16px; }
+  .prompt { color: #cccccc; margin-top: 14px; font-size: 15px; }
+  
+  #secret-btn {
+    display: none;
+    margin-top: 18px;
+    padding: 14px 20px;
+    background: rgba(255, 42, 85, 0.15);
+    border: 1px solid #ff2a55;
+    color: #ff4d73;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    border-radius: 6px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 0 15px rgba(255, 42, 85, 0.25);
+    animation: glow 1.5s infinite alternate;
+  }
+  @keyframes glow {
+    from { box-shadow: 0 0 10px rgba(255, 42, 85, 0.2); }
+    to { box-shadow: 0 0 22px rgba(255, 42, 85, 0.6); }
+  }
+
+  #heart-screen {
+    display: none;
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+  }
+  #heart-box {
+    position: relative;
+    animation: heartbeat 1.5s infinite ease-in-out;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.04); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.025); }
+  }
+  .love-word {
+    position: absolute;
+    white-space: nowrap;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    opacity: 0;
+    transform: translateY(-50%) scale(0.8);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    pointer-events: none;
+  }
+  .love-word.visible {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+</style>
+</head>
+<body>
+
+<div id="terminal">
+  <div class="line" id="l1"></div>
+  <div class="line" id="l2"></div>
+  <div class="line prompt" id="l3"></div>
+  <div id="secret-btn">🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</div>
+  <div class="line gray" id="l4"></div>
+</div>
+
+<div id="heart-screen">
+  <div id="heart-box"></div>
+</div>
+
+<script>
+  const phrases = [
+    "Я тебя люблю", "I love you", "Te amo", "Je t'aime", "Ich liebe dich",
+    "Ti amo", "사랑해", "愛してる", "我爱你", "Seni seviyorum",
+    "Eu te amo", "Jag älskar dig", "Kocham cię", "Ik hou van jou",
+    "Σ' αγαπώ", "Anh yêu em", "Aku cinta kamu", "ฉันรักเธอ", "Я тебе кохаю"
+  ];
+
+  const colors = ["#ffffff", "#ff2a55", "#ff7597", "#c4c4c4", "#ff0a43", "#ffb3c6"];
+  let readyToOpen = false;
+
+  function typeText(element, htmlPrefix, text, speed, callback) {
+    let i = 0;
+    element.innerHTML = htmlPrefix;
+    const interval = setInterval(() => {
+      element.innerHTML = htmlPrefix + text.slice(0, i + 1);
+      i++;
+      if (i >= text.length) {
+        clearInterval(interval);
+        if (callback) setTimeout(callback, 250);
+      }
+    }, speed);
+  }
+
+  window.onload = () => {
+    typeText(document.getElementById('l1'), '<span class="red">[system]</span> ', 'Initializing heart.PROTOCOL_v2.0...', 35, () => {
+      typeText(document.getElementById('l2'), '<span class="red">[status]</span> ', '<span class="green">READY</span>', 40, () => {
+        typeText(document.getElementById('l3'), '', '> Секретное сообщение для тебя, открой его', 30, () => {
+          document.getElementById('secret-btn').style.display = 'block';
+          document.getElementById('l4').innerText = '(или просто нажми в любом месте)';
+          readyToOpen = true;
+        });
+      });
+    });
+  };
+
+  document.body.addEventListener('click', () => {
+    if (!readyToOpen) return;
+    readyToOpen = false;
+    document.getElementById('terminal').style.display = 'none';
+    document.getElementById('heart-screen').style.display = 'flex';
+    buildSymmetricHeart();
+  });
+
+  function buildSymmetricHeart() {
+    const box = document.getElementById('heart-box');
+    const size = Math.min(window.innerWidth * 0.94, window.innerHeight * 0.85, 520);
+    box.style.width = size + 'px';
+    box.style.height = size + 'px';
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const fontSize = Math.max(8, Math.round(size * 0.022));
+    // Более плотный шаг строк делает верхние дуги плавными, без ступенек
+    const rowHeight = Math.round(fontSize * 1.42);
+    const wordGap = Math.round(fontSize * 0.75);
+
+    function isInsideHeart(nx, ny) {
+      const a = nx * nx + ny * ny - 1;
+      return (a * a * a - nx * nx * ny * ny * ny) <= 0;
+    }
+
+    const allElements = [];
+    let phraseIndex = 0;
+
+    // Сдвигаем сетку чуть выше (0.52), чтобы верхние дуги начинались с самых узких макушек (1-2 слова)
+    for (let py = rowHeight * 0.5; py < size - rowHeight * 0.5; py += rowHeight) {
+      const ny = (0.52 - py / size) * 2.52;
+
+      let segments = [];
+      let inSeg = false;
+      let segStart = 0;
+
+      for (let px = 0; px <= size; px += 1) {
+        const nx = (px / size - 0.5) * 2.42;
+        const inside = isInsideHeart(nx, ny);
+        if (inside && !inSeg) {
+          inSeg = true;
+          segStart = px;
+        } else if (!inside && inSeg) {
+          inSeg = false;
+          segments.push({ start: segStart, end: px });
+        }
+      }
+
+      segments.forEach(seg => {
+        const segWidth = seg.end - seg.start;
+        // Разрешаем заполнять даже узкие верхушки, если туда влезает хотя бы одно короткое слово
+        if (segWidth < fontSize * 1.8) return;
+
+        let rowWords = [];
+        let usedWidth = 0;
+        let attempts = 0;
+
+        while (attempts < 19) {
+          const text = phrases[phraseIndex % phrases.length];
+          const isBold = (text === "Я тебя люблю" || text === "I love you");
+          ctx.font = `${isBold ? 'bold ' : ''}${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+          const w = ctx.measureText(text).width;
+
+          const needed = rowWords.length === 0 ? w : w + wordGap;
+          if (usedWidth + needed <= segWidth) {
+            rowWords.push({ text, width: w, isBold });
+            usedWidth += needed;
+            phraseIndex++;
+            attempts = 0;
+          } else {
+            phraseIndex++;
+            attempts++;
+          }
+        }
+
+        let currentX = seg.start + (segWidth - usedWidth) / 2;
+
+        rowWords.forEach(item => {
+          const span = document.createElement('span');
+          span.className = 'love-word';
+          span.innerText = item.text;
+          span.style.left = currentX + 'px';
+          span.style.top = py + 'px';
+          span.style.fontSize = fontSize + 'px';
+
+          if (item.isBold) {
+            span.style.color = "#ff2a55";
+            span.style.fontWeight = "bold";
+          } else {
+            span.style.color = colors[Math.floor(Math.random() * colors.length)];
+          }
+
+          box.appendChild(span);
+          allElements.push(span);
+          currentX += item.width + wordGap;
+        });
+      });
+    }
+
+    allElements.sort(() => Math.random() - 0.5);
+    allElements.forEach((el, idx) => {
+      setTimeout(() => {
+        el.classList.add('visible');
+      }, idx * 12);
+    });
+  }
+</script>
+</body>
+</html>
